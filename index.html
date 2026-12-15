@@ -44,11 +44,11 @@
         </label>
 
         <label class="field-label" for="passphrase">Verschlüsselungs-Key</label>
-        <input class="text-field" id="passphrase" name="passphrase" type="password" autocomplete="new-password" minlength="12" placeholder="Mindestens 12 Zeichen" required>
-        <p class="hint">Der Key wird nicht gespeichert und kann später nicht wiederhergestellt werden.</p>
+        <input class="text-field" id="passphrase" name="passphrase" type="password" autocomplete="new-password" minlength="3" placeholder="Mindestens 3 Zeichen" required>
+        <p class="hint">Längere, einzigartige Keys sind deutlich schwerer zu erraten. Der Key wird nicht gespeichert und kann später nicht wiederhergestellt werden.</p>
 
         <label class="field-label" for="confirm">Key bestätigen</label>
-        <input class="text-field" id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Key erneut eingeben" required>
+        <input class="text-field" id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="3" placeholder="Key erneut eingeben" required>
 
         <button class="submit" id="submit" type="submit">Verschlüsseln & herunterladen</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
