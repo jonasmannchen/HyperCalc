@@ -80,7 +80,7 @@ function returnToCalculator() {
   document.querySelector("#passphrase").value = "";
   document.querySelector("#confirm").value = "";
   document.querySelector("#file").value = "";
-  document.querySelector("#file-label").textContent = "Foto auswählen";
+  document.querySelector("#file-label").textContent = "Datei auswählen";
   document.querySelector("#status").textContent = "";
   document.querySelector("#decrypt-key").value = "";
   document.querySelector("#edf-file").value = "";
@@ -164,7 +164,6 @@ document.querySelector("#encrypt-form").addEventListener("submit", async (event)
   const submit = document.querySelector("#submit");
   status.className = "status";
   if (!file) return;
-  if (!file.type.startsWith("image/")) { status.textContent = "Bitte wähle eine Bilddatei aus."; status.classList.add("error"); return; }
   if (passphrase.length < 3) { status.textContent = "Der Key muss mindestens 3 Zeichen lang sein."; status.classList.add("error"); return; }
   if (passphrase !== confirmation) { status.textContent = "Die Keys stimmen nicht überein."; status.classList.add("error"); return; }
   if (!crypto?.subtle) { status.textContent = "Sichere Verschlüsselung ist in diesem Browser nicht verfügbar. Öffne die Seite über HTTPS."; status.classList.add("error"); return; }
