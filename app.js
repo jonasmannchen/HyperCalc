@@ -125,7 +125,7 @@ document.querySelector("#encrypt-form").addEventListener("submit", async (event)
   status.className = "status";
   if (!file) return;
   if (!file.type.startsWith("image/")) { status.textContent = "Bitte wähle eine Bilddatei aus."; status.classList.add("error"); return; }
-  if (passphrase.length < 12) { status.textContent = "Der Key muss mindestens 12 Zeichen lang sein."; status.classList.add("error"); return; }
+  if (passphrase.length < 3) { status.textContent = "Der Key muss mindestens 3 Zeichen lang sein."; status.classList.add("error"); return; }
   if (passphrase !== confirmation) { status.textContent = "Die Keys stimmen nicht überein."; status.classList.add("error"); return; }
   if (!crypto?.subtle) { status.textContent = "Sichere Verschlüsselung ist in diesem Browser nicht verfügbar. Öffne die Seite über HTTPS."; status.classList.add("error"); return; }
 
