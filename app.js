@@ -97,6 +97,18 @@ function extensionOf(filename) {
   const match = /\.([a-zA-Z0-9]{1,16})$/.exec(filename);
   return match ? `.${match[1].toLowerCase()}` : "";
 }
+function randomDownloadName() {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  const name = new Set();
+  while (name.size < 7) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    for (const byte of bytes) {
+      if (byte < 208) name.add(alphabet[byte % alphabet.length]);
+      if (name.size === 7) break;
+    }
+  }
+  return Array.from(name).join("");
+}
 async function deriveKey(passphrase, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITERATIONS }, material,
@@ -144,7 +156,7 @@ document.querySelector("#encrypt-form").addEventListener("submit", async (event)
     const url = URL.createObjectURL(output);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `${file.name.replace(/\.[^.]*$/, "") || "datei"}.edf`;
+    anchor.download = `${randomDownloadName()}.edf`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     status.textContent = `Fertig. ${anchor.download} wurde heruntergeladen.`;
