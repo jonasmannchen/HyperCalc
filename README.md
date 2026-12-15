@@ -1,18 +1,20 @@
 # HyperCalc
 
-Ein schlanker Taschenrechner mit lokalem, passwortbasiertem Bildverschlüssler. Im Rechner öffnet die Eingabe `5555` den Dateibereich.
+Ein schlanker Taschenrechner mit lokalem Bild-Encrypter und -Decryptor. Im Rechner öffnet `5555` den Encrypter, `6161` den Decryptor.
 
 ## Verschlüsselung
 
-Die Bilddatei bleibt bytegenau erhalten. HyperCalc verschlüsselt den Dateiinhalt im Browser mit AES-256-GCM und leitet den Schlüssel mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen) und einem zufälligen 128-Bit-Salt vom selbst gewählten Key ab. Jede Datei bekommt einen zufälligen 96-Bit-IV. Der authentifizierte `.edf`-Header enthält Formatversion, KDF-Parameter und Original-Dateiendung; Dateiname und Bildinhalt sind verschlüsselt. Der Header ist durch AES-GCM mitgeschützt.
+Die Bildbytes werden unverändert mit AES-256-GCM verschlüsselt. Der Schlüssel wird im Browser mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen), einem zufälligen 128-Bit-Salt und AES-GCM mit 128-Bit-Authentifizierungstag abgeleitet. Jede Datei bekommt einen zufälligen 96-Bit-IV. Die vollständigen Header-Bytes sind als Additional Authenticated Data geschützt.
 
-Das Format enthält keine Wiederherstellungsfunktion. Ohne den genauen Key lässt sich der Inhalt nicht entschlüsseln. Verwende einen langen, einzigartigen Satz als Key und bewahre ihn sicher auf. Der Browser lädt die Bilddatei nicht auf einen Server hoch.
+Die Originaldateiendung steht absichtlich im authentifizierten Header. Version 2 speichert den ursprünglichen Dateinamen verschlüsselt zusammen mit den Bildbytes. Der `.edf`-Download selbst erhält einen zufälligen Namen aus sieben unterschiedlichen Buchstaben. Der Decryptor unterstützt außerdem Version-1-Dateien und speichert diese als `wiederhergestellt.<endung>`.
+
+Dateien und Keys werden nur im Browser verarbeitet und nicht zu einem Server hochgeladen. Das Format hat keine Wiederherstellungsfunktion: Ohne den richtigen Key kann der Inhalt nicht entschlüsselt werden. Ein kurzer Key kann trotz starker Verschlüsselung leichter erraten werden; verwende einen langen, einzigartigen Satz und bewahre ihn sicher auf.
 
 ## Nutzung
 
-Die Seite kann statisch über HTTPS ausgeliefert werden, zum Beispiel mit GitHub Pages. Es gibt keine Build-Schritte oder Abhängigkeiten.
+Die Seite ist statisch und benötigt keine Abhängigkeiten oder Build-Schritte. Für die Web Crypto API wird HTTPS benötigt; GitHub Pages stellt die Seite über HTTPS bereit.
 
-## `.edf`-Container Version 1
+## `.edf`-Container Version 2
 
 | Feld | Länge |
 | --- | ---: |
@@ -25,4 +27,4 @@ Die Seite kann statisch über HTTPS ausgeliefert werden, zum Beispiel mit GitHub
 | UTF-8-Dateiendung | variabel |
 | AES-GCM-Ciphertext mit 128-Bit-Tag | variabel |
 
-Die vollständigen Header-Bytes werden als AES-GCM Additional Authenticated Data verwendet. Die Endung bleibt absichtlich lesbar, damit ein künftiger Decryptor den Namenstyp rekonstruieren kann.
+Der entschlüsselte Version-2-Inhalt beginnt mit der 2-Byte-Länge des UTF-8-Dateinamens (Big Endian), gefolgt vom Dateinamen und den ursprünglichen Bildbytes. In Version 1 war der Inhalt direkt die Originaldatei; der Decryptor erkennt das anhand der Versionsnummer.
