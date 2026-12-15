@@ -120,6 +120,23 @@ function randomDownloadName() {
   }
   return Array.from(name).join("");
 }
+async function readFileBuffer(file) {
+  try {
+    return await file.arrayBuffer();
+  } catch (arrayBufferError) {
+    try {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || arrayBufferError);
+        reader.onabort = () => reject(new Error("Lesen abgebrochen"));
+        reader.readAsArrayBuffer(file);
+      });
+    } catch {
+      throw new Error("Die ausgewählte Datei konnte nicht gelesen werden. Bitte wähle sie erneut aus und starte die Verschlüsselung noch einmal.");
+    }
+  }
+}
 async function deriveKey(passphrase, salt, usage = "encrypt") {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITERATIONS }, material,
@@ -153,15 +170,17 @@ document.querySelector("#encrypt-form").addEventListener("submit", async (event)
   if (!crypto?.subtle) { status.textContent = "Sichere Verschlüsselung ist in diesem Browser nicht verfügbar. Öffne die Seite über HTTPS."; status.classList.add("error"); return; }
 
   submit.disabled = true;
-  status.textContent = "Wird lokal verschlüsselt …";
+  status.textContent = "Datei wird lokal eingelesen …";
   try {
     const extension = new TextEncoder().encode(extensionOf(file.name));
     if (extension.length > 255) throw new Error("Die Dateiendung ist zu lang.");
+    // Read the browser file reference before the slower password-based key derivation.
+    const data = await readFileBuffer(file);
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const header = makeHeader(salt, iv, extension);
+    status.textContent = "Key wird abgeleitet und Datei verschlüsselt …";
     const key = await deriveKey(passphrase, salt);
-    const data = await file.arrayBuffer();
     const originalName = new TextEncoder().encode(file.name);
     if (originalName.length > 4096) throw new Error("Der Dateiname ist zu lang.");
     const payload = new Uint8Array(2 + originalName.length + data.byteLength);
