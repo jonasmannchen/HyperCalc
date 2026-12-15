@@ -28,9 +28,9 @@
       </div>
     </section>
 
-    <section class="vault" id="vault" hidden>
+    <section class="vault" id="encryptor" hidden>
       <div class="vault-heading">
-        <button class="back" id="back" type="button" aria-label="Zurück zum Rechner">←</button>
+        <button class="back" id="encryptor-back" type="button" aria-label="Zurück zum Rechner">←</button>
         <div><p class="eyebrow">DATEI VERSCHLÜSSELN</p><h1>Privater Dateicontainer</h1></div>
       </div>
       <p class="intro">Die Datei wird direkt in deinem Browser verschlüsselt. Sie wird nicht hochgeladen.</p>
@@ -54,6 +54,27 @@
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
       <p class="format-note">AES‑256‑GCM · PBKDF2‑SHA‑256 · Originaldatei bleibt unverändert</p>
+    </section>
+
+    <section class="vault" id="decryptor" hidden>
+      <div class="vault-heading">
+        <button class="back" id="decryptor-back" type="button" aria-label="Zurück zum Rechner">←</button>
+        <div><p class="eyebrow">DATEI ENTSCHLÜSSELN</p><h1>EDF-Datei wiederherstellen</h1></div>
+      </div>
+      <p class="intro">Wähle eine HyperCalc-EDF-Datei und gib den Key ein. Die Entschlüsselung läuft lokal in deinem Browser.</p>
+      <form id="decrypt-form">
+        <label class="dropzone" for="edf-file">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong id="edf-file-label">EDF-Datei auswählen</strong>
+          <span class="muted">.edf-Datei von deinem Gerät</span>
+          <input id="edf-file" name="edf-file" type="file" accept=".edf,application/octet-stream" required>
+        </label>
+        <label class="field-label" for="decrypt-key">Verschlüsselungs-Key</label>
+        <input class="text-field" id="decrypt-key" name="decrypt-key" type="password" autocomplete="current-password" placeholder="Key eingeben" required>
+        <button class="submit" id="decrypt-submit" type="submit">Entschlüsseln & herunterladen</button>
+        <p class="status" id="decrypt-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="format-note">AES‑256‑GCM · Falscher Key oder beschädigte Datei werden erkannt</p>
     </section>
 
     <footer>Rechner</footer>
